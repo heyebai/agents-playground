@@ -1,3 +1,4 @@
+import { type ReactAgent } from "langchain";
 import { z } from "zod";
 declare const priceSchema: z.ZodObject<{
     product: z.ZodString;
@@ -18,8 +19,9 @@ declare const priceSchema: z.ZodObject<{
     actionPlan: z.ZodArray<z.ZodString>;
     summary: z.ZodString;
 }, z.core.$strip>;
+type PriceAgent = ReactAgent<PriceAgentResult>;
 export type PriceAgentResult = z.infer<typeof priceSchema>;
-export declare const getPriceAgentExecutor: () => Promise<AgentExecutor>;
+export declare const getPriceAgentExecutor: () => Promise<PriceAgent>;
 export declare const runPriceAgent: (options: {
     product: string;
     location?: string;

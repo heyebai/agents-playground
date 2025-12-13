@@ -6,7 +6,7 @@ const main = async () => {
         const response = await runPriceAgent({
             product,
             location,
-            context: "Focus on major online retailers and shipping cost transparency."
+            context: "Focus on major online retailers and shipping cost transparency.",
         });
         console.log("Structured price response:");
         console.log(JSON.stringify(response, null, 2));
@@ -16,6 +16,4 @@ const main = async () => {
         process.exit(1);
     }
 };
-if (import.meta.main) {
-    main();
-}
+main();

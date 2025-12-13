@@ -1,1 +1,1 @@
-export declare const createSerpPriceTool: (apiKey: string) => any;
+export declare const createSerpPriceTool: (apiKey: string) => import("langchain").DynamicTool<string>;
