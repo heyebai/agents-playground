@@ -2,7 +2,7 @@
   "compilerOptions": {
     "target": "ES2020",
     "module": "ESNext",
-    "moduleResolution": "bundler",
+    "moduleResolution": "Node",
     "outDir": "dist",
     "rootDir": "src",
     "strict": true,
@@ -12,5 +12,11 @@
     "declaration": true,
     "skipLibCheck": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  "ts-node": {
+    "esm": true,
+    // Allows ts-node to resolve imports without extensions 
+    // and map them correctly to .ts files.
+    "experimentalSpecifierResolution": "node" 
+  }
 }
