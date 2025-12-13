@@ -11,6 +11,9 @@
     "node": ">=20"
   },
   "dependencies": {
+    "@langchain/core": "1.1.5",
+    "@langchain/google-genai": "^2.1.0",
+    "@langchain/ollama": "^0.2.4",
     "dotenv": "^16.3.1",
     "google-search-results-nodejs": "^1.2.0",
     "langchain": "^1.1.5",

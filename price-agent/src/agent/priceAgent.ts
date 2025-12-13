@@ -8,6 +8,8 @@ import dotenv from "dotenv";
 import path from "path";
 import { z } from "zod";
 import { createSerpPriceTool } from "../tools/serpTool";
+import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import { StructuredOutputParser } from "@langchain/core/dist/output_parsers";
 
 dotenv.config({ path: path.resolve(process.cwd(), ".env") });
 
@@ -62,17 +64,17 @@ const priceAgentPrefix = [
 ].join("\n\n");
 
 let cachedAgent: Promise<PriceAgent> | null = null;
-
+// const parser = StructuredOutputParser.fromZodSchema(priceSchema);
 const buildAgent = async () => {
   const tool = createSerpPriceTool(serpApiKey);
-  const model = await initChatModel(geminiModel, {
+  const model = await initChatModel("gemini-2.5-flash", {
     modelProvider: "google-genai",
     apiKey: geminiKey,
     temperature: 0.2,
   });
 
   return createAgent<PriceAgentResult>({
-    model,
+    model: model,
     tools: [tool],
     systemPrompt: priceAgentPrefix,
     responseFormat: priceSchema,
@@ -99,13 +101,14 @@ export const runPriceAgent = async (options: {
 }): Promise<PriceAgentResult> => {
   const agent = await getPriceAgentExecutor();
   const location = ensureLocation(options.location);
+  console.log("Using location:", location);
   const customContext = options.context ? `Context: ${options.context}\n` : "";
   const prompt = `Product: ${options.product}\nLocation: ${location}\n${customContext}`;
-
+  console.log("Price agent prompt:", prompt);
   const result = await agent.invoke({
     messages: [new HumanMessage(prompt)],
   });
-
+  console.log("Raw price agent result:", result);
   if (!result.structuredResponse) {
     throw new Error("Price agent did not produce structured output.");
   }
