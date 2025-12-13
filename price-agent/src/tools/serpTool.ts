@@ -1,5 +1,6 @@
 import SerpApi from "google-search-results-nodejs";
 import { tool } from "langchain";
+import { z } from "zod";
 
 interface SerpPriceQuery {
   product?: string;
@@ -74,7 +75,8 @@ export const createSerpPriceTool = (apiKey: string) => {
     {
       name: "serp_price_search",
       description:
-        "Fetches product pricing snapshots from live web results. Input can be plain text or JSON {product, location}."
+        "Fetches product pricing snapshots from live web results. Input can be plain text or JSON {product, location}.",
+      schema: z.string()
     }
   );
 };

@@ -1,15 +1,14 @@
+import dotenv from "dotenv";
+import path from "node:path";
 import {
   createAgent,
   HumanMessage,
   initChatModel,
   type ReactAgent,
 } from "langchain";
-import dotenv from "dotenv";
-import path from "path";
 import { z } from "zod";
+import { createPdfReportTool } from "../tools/pdfReportTool";
 import { createSerpPriceTool } from "../tools/serpTool";
-import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
-import { StructuredOutputParser } from "@langchain/core/dist/output_parsers";
 
 dotenv.config({ path: path.resolve(process.cwd(), ".env") });
 
@@ -41,32 +40,35 @@ const priceSchema = z.object({
     .max(5)
     .describe("Steps to complete the purchase or keep track of price changes"),
   summary: z.string().describe("Short justification for the chosen deal"),
+  pdfPath: z
+    .string()
+    .optional()
+    .describe("If created, filesystem path to a PDF report"),
 });
 
+export type PriceAgentResult = z.infer<typeof priceSchema>;
 type PriceAgent = ReactAgent<PriceAgentResult>;
 
-const geminiModel = process.env.GEMINI_MODEL ?? "gemini-1.5-pro";
-const geminiKey = process.env.GOOGLE_API_KEY;
-const serpApiKey = process.env.SERPAPI_API_KEY;
-
-if (!geminiKey) {
-  throw new Error("GOOGLE_API_KEY must be provided to use Gemini.");
-}
-
-if (!serpApiKey) {
-  throw new Error("SERPAPI_API_KEY must be provided for price lookup tooling.");
-}
+const geminiKey = process.env.GOOGLE_API_KEY?.trim();
+const serpApiKey = process.env.SERPAPI_API_KEY?.trim();
 
 const priceAgentPrefix = [
-  "You are PriceAgent, a research assistant that always looks for the lowest reliable price for a shopper.",
-  "Lint your reasoning against real-world tool output and be transparent about uncertainty.",
-  "Return a structured response that matches the provided schema.",
+  "You are PriceAgent, a research assistant that finds the lowest reliable price for a shopper.",
+  "Be transparent about uncertainty and cite tool output when used.",
+  serpApiKey
+    ? "Use the pricing search tool to confirm prices."
+    : "You do not have web search access; do not invent prices.",
+  "After gathering information, write a human-readable report and call create_pdf_report with that report text.",
+  "If you created a PDF, include its path in pdfPath in the final structured response.",
 ].join("\n\n");
 
 let cachedAgent: Promise<PriceAgent> | null = null;
-// const parser = StructuredOutputParser.fromZodSchema(priceSchema);
+
 const buildAgent = async () => {
-  const tool = createSerpPriceTool(serpApiKey);
+  const tools = [
+    ...(serpApiKey ? [createSerpPriceTool(serpApiKey)] : []),
+    createPdfReportTool(),
+  ];
   const model = await initChatModel("gemini-2.5-flash", {
     modelProvider: "google-genai",
     apiKey: geminiKey,
@@ -74,20 +76,15 @@ const buildAgent = async () => {
   });
 
   return createAgent<PriceAgentResult>({
-    model: model,
-    tools: [tool],
+    model,
+    tools,
     systemPrompt: priceAgentPrefix,
     responseFormat: priceSchema,
   });
 };
 
-export type PriceAgentResult = z.infer<typeof priceSchema>;
-
 export const getPriceAgentExecutor = (): Promise<PriceAgent> => {
-  if (!cachedAgent) {
-    cachedAgent = buildAgent();
-  }
-
+  if (!cachedAgent) cachedAgent = buildAgent();
   return cachedAgent;
 };
 
@@ -101,14 +98,13 @@ export const runPriceAgent = async (options: {
 }): Promise<PriceAgentResult> => {
   const agent = await getPriceAgentExecutor();
   const location = ensureLocation(options.location);
-  console.log("Using location:", location);
   const customContext = options.context ? `Context: ${options.context}\n` : "";
   const prompt = `Product: ${options.product}\nLocation: ${location}\n${customContext}`;
-  console.log("Price agent prompt:", prompt);
+
   const result = await agent.invoke({
     messages: [new HumanMessage(prompt)],
   });
-  console.log("Raw price agent result:", result);
+
   if (!result.structuredResponse) {
     throw new Error("Price agent did not produce structured output.");
   }
