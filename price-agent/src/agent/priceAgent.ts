@@ -1,4 +1,9 @@
-import { createAgent, HumanMessage, initChatModel, type ReactAgent } from "langchain";
+import {
+  createAgent,
+  HumanMessage,
+  initChatModel,
+  type ReactAgent,
+} from "langchain";
 import dotenv from "dotenv";
 import path from "path";
 import { z } from "zod";
@@ -15,7 +20,7 @@ const priceSchema = z.object({
       price: z.string(),
       currency: z.string(),
       link: z.string().url().optional(),
-      shippingHint: z.string().optional()
+      shippingHint: z.string().optional(),
     })
     .describe("Primary option with the lowest confirmed price"),
   alternatives: z
@@ -24,7 +29,7 @@ const priceSchema = z.object({
         vendor: z.string(),
         price: z.string(),
         currency: z.string(),
-        link: z.string().url().optional()
+        link: z.string().url().optional(),
       })
     )
     .max(3)
@@ -33,7 +38,7 @@ const priceSchema = z.object({
     .array(z.string())
     .max(5)
     .describe("Steps to complete the purchase or keep track of price changes"),
-  summary: z.string().describe("Short justification for the chosen deal")
+  summary: z.string().describe("Short justification for the chosen deal"),
 });
 
 type PriceAgent = ReactAgent<PriceAgentResult>;
@@ -53,7 +58,7 @@ if (!serpApiKey) {
 const priceAgentPrefix = [
   "You are PriceAgent, a research assistant that always looks for the lowest reliable price for a shopper.",
   "Lint your reasoning against real-world tool output and be transparent about uncertainty.",
-  "Return a structured response that matches the provided schema."
+  "Return a structured response that matches the provided schema.",
 ].join("\n\n");
 
 let cachedAgent: Promise<PriceAgent> | null = null;
@@ -63,14 +68,14 @@ const buildAgent = async () => {
   const model = await initChatModel(geminiModel, {
     modelProvider: "google-genai",
     apiKey: geminiKey,
-    temperature: 0.2
+    temperature: 0.2,
   });
 
   return createAgent<PriceAgentResult>({
     model,
     tools: [tool],
     systemPrompt: priceAgentPrefix,
-    responseFormat: priceSchema
+    responseFormat: priceSchema,
   });
 };
 
@@ -98,7 +103,7 @@ export const runPriceAgent = async (options: {
   const prompt = `Product: ${options.product}\nLocation: ${location}\n${customContext}`;
 
   const result = await agent.invoke({
-    messages: [new HumanMessage(prompt)]
+    messages: [new HumanMessage(prompt)],
   });
 
   if (!result.structuredResponse) {
