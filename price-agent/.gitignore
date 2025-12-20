@@ -1,0 +1,8 @@
+
+# LangGraph API
+.langgraph_api
+
+# Local secrets
+.env
+.env.*
+!.env.example

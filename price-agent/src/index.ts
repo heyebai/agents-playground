@@ -1,8 +1,9 @@
+import "./env";
 import { runPriceAgent } from "./agent/priceAgent";
 
 const main = async () => {
-  const product = process.env.SAMPLE_PRODUCT ?? "AirPods Pro (2nd generation)";
-  const location = process.env.SAMPLE_LOCATION ?? "San Francisco, CA";
+  const product = process.env.SAMPLE_PRODUCT ?? "R.M. Williams Craftsman boot";
+  const location = process.env.DEFAULT_LOCATION ?? "San Francisco, CA";
 
   try {
     const response = await runPriceAgent({

@@ -13,10 +13,12 @@
   "dependencies": {
     "@langchain/core": "1.1.5",
     "@langchain/google-genai": "^2.1.0",
+    "@langchain/langgraph": "^1.0.7",
     "@langchain/ollama": "^0.2.4",
     "dotenv": "^16.3.1",
     "google-search-results-nodejs": "^1.2.0",
     "langchain": "^1.1.5",
+    "langsmith": "^0.4.0",
     "pdfkit": "^0.17.2",
     "zod": "^4.1.13"
   },

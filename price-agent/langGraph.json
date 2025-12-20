@@ -1,0 +1,6 @@
+{
+  "dependencies": ["./package.json"],
+  "graphs": {
+    "price_agent": "./src/graph.ts:graph"
+  }
+}

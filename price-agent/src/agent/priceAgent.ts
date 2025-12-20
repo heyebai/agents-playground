@@ -1,5 +1,4 @@
-import dotenv from "dotenv";
-import path from "node:path";
+import "../env";
 import {
   createAgent,
   HumanMessage,
@@ -9,8 +8,6 @@ import {
 import { z } from "zod";
 import { createPdfReportTool } from "../tools/pdfReportTool";
 import { createSerpPriceTool } from "../tools/serpTool";
-
-dotenv.config({ path: path.resolve(process.cwd(), ".env") });
 
 const priceSchema = z.object({
   product: z.string().describe("Product or category the user wants to buy"),
